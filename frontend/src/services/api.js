@@ -1,10 +1,23 @@
 import axios from 'axios';
 
+const resolveApiBaseUrl = () => {
+  const rawUrl = (import.meta.env.VITE_API_URL || '').trim();
+  if (!rawUrl) return '/api';
+  const cleaned = rawUrl.replace(/\/+$/, '');
+  return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
+};
+
+export const API_BASE_URL = resolveApiBaseUrl();
+export const API_ORIGIN = API_BASE_URL.startsWith('http')
+  ? API_BASE_URL.replace(/\/api$/, '')
+  : '';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 30000,
 });
 
 // Attach JWT token to requests if available
